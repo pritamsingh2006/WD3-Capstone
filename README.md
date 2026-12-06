@@ -25,12 +25,14 @@ A full-stack MERN application to record income and expenses, set monthly budgets
 | Backend | Node.js, Express.js |
 | Database | MongoDB (Mongoose) – MongoDB Atlas in production |
 | Auth | JWT + bcryptjs |
-| Deployment | Vercel (frontend + backend as two projects) |
+| Deployment | Vercel (single project: static frontend + serverless API) |
 
 ## Project Structure
 
 ```
 finance-tracker/
+├── api/index.js   # Vercel serverless entry (wraps the Express app)
+├── vercel.json    # build + rewrites for single-project deploy
 ├── client/   # React app (Vite)
 │   └── src/{pages,components,context}
 └── server/   # Express API
@@ -78,21 +80,22 @@ npm run dev               # http://localhost:5000
 
 # 2. Frontend (new terminal)
 cd client
-cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
 npm install
 npm run dev               # http://localhost:5173
 ```
 
-## Deploy on Vercel
+## Deploy on Vercel (frontend + backend in ONE project)
 
-Deploy **two** Vercel projects from the same GitHub repo.
+The repo root contains `vercel.json` and `api/index.js`, so a single Vercel project builds the React app (`client/dist`) and runs the Express API as a serverless function on the same domain (`/api/*`). No CORS setup or API URL is needed.
 
-1. **MongoDB Atlas**: create a free cluster → Database Access (create user) → Network Access → allow `0.0.0.0/0` → copy the connection string.
-2. **Backend project**: Vercel → *Add New Project* → import repo → **Root Directory: `server`** → add env vars `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (set after step 3) → Deploy. Check `https://<backend>.vercel.app/api/health`.
-3. **Frontend project**: *Add New Project* → same repo → **Root Directory: `client`** (Framework: Vite) → env var `VITE_API_URL = https://<backend>.vercel.app/api` → Deploy.
-4. Go back to the backend project → set `CLIENT_URL = https://<frontend>.vercel.app` → **Redeploy**.
+1. **MongoDB Atlas**: create a free cluster, add a database user, allow `0.0.0.0/0` in Network Access, copy the connection string (add `/finance-tracker` as the database name).
+2. Push the repo to GitHub.
+3. Vercel -> *Add New Project* -> import the repo. Leave **Root Directory** as the repo root (do NOT set it to `client` or `server`). Framework Preset: *Other*.
+4. Add environment variables: `MONGO_URI` and `JWT_SECRET`.
+5. Deploy. Open `https://<project>.vercel.app/api/health` (should show `{"ok":true}`), then the site itself.
+
+Changing env vars later requires a redeploy.
 
 ## Live Links
 
-- Live app: _add your Vercel frontend URL_
-- API: _add your Vercel backend URL_
+- Live app: _add your Vercel URL_

@@ -13,9 +13,13 @@ const app = express();
 // CORS: allow the deployed frontend (comma-separated list supported) + local dev
 const allowed = (process.env.CLIENT_URL || 'http://localhost:5173').split(',').map((s) => s.trim());
 app.use(
-  cors({
-    origin: (origin, cb) => (!origin || allowed.includes(origin) ? cb(null, true) : cb(new Error('Not allowed by CORS'))),
-    credentials: true,
+  cors((req, cb) => {
+    const origin = req.headers.origin;
+    let sameHost = false;
+    try { sameHost = !!origin && new URL(origin).host === req.headers.host; } catch { /* ignore */ }
+    // Allow: non-browser calls, same-origin calls (single Vercel project), and listed origins
+    const ok = !origin || sameHost || allowed.includes(origin);
+    cb(null, { origin: ok, credentials: true });
   })
 );
 app.use(express.json({ limit: '1mb' }));
