@@ -6,6 +6,7 @@
   "description": "FinTrack – single-project Vercel deployment (React client + Express API function)",
   "scripts": {
     "build": "npm install --prefix client && npm run build --prefix client",
+    "seed": "node server/seed.js",
     "dev:server": "npm run dev --prefix server",
     "dev:client": "npm run dev --prefix client"
   },

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Legend, CartesianGrid } from 'recharts';
 import api, { errMsg } from '../api';
@@ -14,7 +14,7 @@ export default function Dashboard() {
   const [alerts, setAlerts] = useState([]);
   const [error, setError] = useState('');
 
-  useEffect(() => {
+  const load = useCallback(() => {
     setError('');
     Promise.all([api.get('/analytics/summary', { params: { month } }), api.get('/budgets', { params: { month } })])
       .then(([s, b]) => {
@@ -23,6 +23,17 @@ export default function Dashboard() {
       })
       .catch((e) => setError(errMsg(e)));
   }, [month]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const loadSample = async () => {
+    try {
+      await api.post('/transactions/sample');
+      load();
+    } catch (e) {
+      setError(errMsg(e));
+    }
+  };
 
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p className="muted">Loading…</p>;
@@ -89,7 +100,12 @@ export default function Dashboard() {
 
       <div className="card">
         <div className="page-head"><h3>Recent transactions</h3><Link to="/transactions">View all →</Link></div>
-        {data.recent.length === 0 ? <p className="muted">Nothing yet. <Link to="/transactions">Add your first transaction</Link>.</p> : (
+        {data.recent.length === 0 ? (
+          <div className="empty">
+            <p className="muted">Nothing here yet. <Link to="/transactions">Add your first transaction</Link> or explore with sample data.</p>
+            <button className="btn" onClick={loadSample}>✨ Load sample data</button>
+          </div>
+        ) : (
           <ul className="list">
             {data.recent.map((t) => (
               <li key={t._id}>

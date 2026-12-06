@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { errMsg } from '../api';
 
 export default function Login() {
-  const { login } = useAuth();
+  const { login, demoLogin } = useAuth();
   const nav = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -26,6 +26,19 @@ export default function Login() {
     }
   };
 
+  const tryDemo = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      await demoLogin();
+      nav('/');
+    } catch (err) {
+      setError(errMsg(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-wrap">
       <form className="card auth-card" onSubmit={submit} noValidate>
@@ -39,6 +52,9 @@ export default function Login() {
         </label>
         {error && <p className="error">{error}</p>}
         <button className="btn" disabled={loading}>{loading ? 'Signing in…' : 'Login'}</button>
+        <button type="button" className="btn btn-outline" onClick={tryDemo} disabled={loading}>
+          ✨ Try demo account (with sample data)
+        </button>
         <p className="muted center">No account? <Link to="/register">Sign up</Link></p>
       </form>
     </div>

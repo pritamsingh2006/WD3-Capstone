@@ -2,6 +2,7 @@ import { Router } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { protect } from '../middleware/auth.js';
+import { resetDemoData, DEMO_EMAIL, DEMO_PASSWORD } from '../seed/demoData.js';
 
 const router = Router();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,6 +33,14 @@ router.post('/login', async (req, res) => {
   if (!user || !(await user.matchPassword(password))) {
     return res.status(401).json({ message: 'Invalid email or password' });
   }
+  res.json({ token: sign(user._id), user: publicUser(user) });
+});
+
+// POST /api/auth/demo-login  -> one-click demo account, reset to fresh sample data each time
+router.post('/demo-login', async (_req, res) => {
+  let user = await User.findOne({ email: DEMO_EMAIL });
+  if (!user) user = await User.create({ name: 'Demo User', email: DEMO_EMAIL, password: DEMO_PASSWORD });
+  await resetDemoData(user._id);
   res.json({ token: sign(user._id), user: publicUser(user) });
 });
 

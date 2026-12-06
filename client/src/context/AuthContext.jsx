@@ -18,11 +18,12 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => persist((await api.post('/auth/login', { email, password })).data);
   const register = async (name, email, password) =>
     persist((await api.post('/auth/register', { name, email, password })).data);
+  const demoLogin = async () => persist((await api.post('/auth/demo-login')).data);
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, register, demoLogin, logout }}>{children}</AuthContext.Provider>;
 }

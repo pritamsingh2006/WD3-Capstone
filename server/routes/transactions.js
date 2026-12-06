@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import Transaction, { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from '../models/Transaction.js';
 import { protect } from '../middleware/auth.js';
+import { loadDemoData } from '../seed/demoData.js';
 
 const router = Router();
 router.use(protect);
@@ -35,6 +36,14 @@ function buildFilter(req) {
   if (q) filter.description = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
   return filter;
 }
+
+// POST /api/transactions/sample -> fill an EMPTY account with demo data
+router.post('/sample', async (req, res) => {
+  const existing = await Transaction.countDocuments({ user: req.user._id });
+  if (existing > 0) return res.status(409).json({ message: 'Your account already has data' });
+  const counts = await loadDemoData(req.user._id);
+  res.status(201).json({ message: 'Sample data loaded', ...counts });
+});
 
 // GET /api/transactions/meta  -> category lists
 router.get('/meta', (_req, res) => res.json({ EXPENSE_CATEGORIES, INCOME_CATEGORIES }));

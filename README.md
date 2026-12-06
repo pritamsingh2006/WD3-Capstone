@@ -67,6 +67,12 @@ finance-tracker/
 
 All routes except register/login require `Authorization: Bearer <token>`. Every query is scoped to the logged-in user.
 
+## Demo Data
+
+- **Login page -> "Try demo account"**: one click signs in as `demo@fintrack.app` / `demo1234` with 6 months of sample transactions and budgets (reset to a fresh copy on every click).
+- **Empty dashboard -> "Load sample data"**: fills your own (empty) account with the same sample data.
+- **CLI seed**: `cd server && npm run seed` (needs `server/.env` with `MONGO_URI`) creates/resets the demo account.
+
 ## Run Locally
 
 Prerequisites: Node.js 18+, a MongoDB Atlas connection string (or local MongoDB).
